@@ -768,11 +768,6 @@
     "@aws-sdk/types" "3.110.0"
     tslib "^2.3.1"
 
-"@aws/lambda-invoke-store@^0.0.1":
-  version "0.0.1"
-  resolved "https://registry.yarnpkg.com/@aws/lambda-invoke-store/-/lambda-invoke-store-0.0.1.tgz#92d792a7dda250dfcb902e13228f37a81be57c8f"
-  integrity sha512-ORHRQ2tmvnBXc8t/X9Z8IcSbBA4xTLKuN873FopzklHMeqBst7YG0d+AX97inkvDX+NChYtSr+qGfcqGFaI8Zw==
-
 "@babel/code-frame@^7.0.0":
   version "7.0.0"
   resolved "https://registry.yarnpkg.com/@babel/code-frame/-/code-frame-7.0.0.tgz#06e2ab19bdb535385559aabb5ba59729482800f8"
@@ -2602,13 +2597,12 @@ aws-sdk-client-mock@^1.0.0:
     sinon "^11.1.1"
     tslib "^2.1.0"
 
-"aws-xray-sdk-core-3-11-0@npm:aws-xray-sdk-core@3.11.0":
-  version "3.11.0"
-  resolved "https://registry.yarnpkg.com/aws-xray-sdk-core/-/aws-xray-sdk-core-3.11.0.tgz#3ef45e1793f35e5b7d9bc3bcfd10bc59c0d392af"
-  integrity sha512-b7RRs3/twrsCxb113ZgycyaYcXJUQADFMKTiAfzRJu/2hBD2UZkyrjrh8BNTwQ5PUJJmHLoapv1uhpJFk3qKvQ==
+"aws-xray-sdk-core-3-10-3@npm:aws-xray-sdk-core@3.10.3":
+  version "3.10.3"
+  resolved "https://registry.yarnpkg.com/aws-xray-sdk-core/-/aws-xray-sdk-core-3.10.3.tgz#14af55243dbfdffdbbb2cca65302dd16a45a276a"
+  integrity sha512-bltsLAr4juMJJ2tT5/L/CtwUGIvHihtPe6SO/z3jjOD73PHhOYxcuwCMFFyTbTy5S4WThJO32oZk7r+pg3ZoCQ==
   dependencies:
     "@aws-sdk/types" "^3.4.1"
-    "@aws/lambda-invoke-store" "^0.0.1"
     "@smithy/service-error-classification" "^2.0.4"
     "@types/cls-hooked" "^4.3.3"
     atomic-batcher "^1.0.2"

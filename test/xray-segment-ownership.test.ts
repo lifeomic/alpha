@@ -9,7 +9,7 @@ import { AddressInfo } from 'net';
  */
 const OWN_COPY = 'aws-xray-sdk-core';
 const INCOMPATIBLE_COPY = 'aws-xray-sdk-core-3-3-3';
-const COMPATIBLE_COPY = 'aws-xray-sdk-core-3-11-0';
+const COMPATIBLE_COPY = 'aws-xray-sdk-core-3-10-3';
 
 const originalEnv = process.env;
 let server: http.Server;
