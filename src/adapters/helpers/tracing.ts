@@ -1,5 +1,12 @@
 import { Lambda } from '@aws-sdk/client-lambda';
-import { captureAWSv3Client, setContextMissingStrategy } from 'aws-xray-sdk-core';
+import {
+  captureAWSv3Client,
+  getNamespace,
+  isAutomaticMode,
+  Segment,
+  setContextMissingStrategy,
+  Subsegment,
+} from 'aws-xray-sdk-core';
 
 /**
  * Whether X-Ray tracing is active in the current runtime.
@@ -22,6 +29,33 @@ const isXRayTracingActive = (): boolean =>
 // Only soften the context-missing strategy once, and never more than once.
 let contextMissingConfigured = false;
 
+let mismatchWarned = false;
+
+/**
+ * Whether the current X-Ray segment was created by a different copy of the X-Ray SDK.
+ *
+ * All copies in a process share one current segment, so a service that bundles a second copy can
+ * hand alpha a segment whose methods don't match what alpha's copy calls. That fails inside the
+ * invoke, where the `try` in `captureLambdaClient` can't catch it.
+ *
+ * This reads the namespace directly because `getSegment()` reports a missing segment as an error.
+ */
+const isSegmentFromAnotherCopy = (): boolean => {
+  const segment: unknown = isAutomaticMode() ? getNamespace().get('segment') : undefined;
+  return Boolean(segment) && !(segment instanceof Segment || segment instanceof Subsegment);
+};
+
+const warnOnceAboutMismatch = () => {
+  if (mismatchWarned) {
+    return;
+  }
+  mismatchWarned = true;
+  const warning = new Error(
+    'The current X-Ray segment was created by a different copy of aws-xray-sdk-core, so lambda:// calls are not traced. Install a single version of aws-xray-sdk-core to trace them.',
+  );
+  process.emitWarning(Object.assign(warning, { name: 'Warning', code: 'ALPHA_XRAY_SEGMENT_MISMATCH' }));
+};
+
 /**
  * Wrap alpha's Lambda client with X-Ray so that each `lambda://` invoke emits a
  * subsegment naming the downstream Lambda (the target service), with trace
@@ -37,6 +71,8 @@ let contextMissingConfigured = false;
  *  - If `AWS_XRAY_CONTEXT_MISSING` is unset, we set the strategy to `LOG_ERROR`
  *    so a missing segment logs rather than throws. Consumers that need a
  *    different strategy should set that env var in the runtime environment.
+ *  - We only wrap when the current segment came from the same copy of the X-Ray
+ *    SDK that alpha uses (see `isSegmentFromAnotherCopy`).
  *  - Any failure while instrumenting falls back to the original, unwrapped
  *    client so tracing can never break a real invoke.
  */
@@ -46,6 +82,10 @@ export const captureLambdaClient = (lambda: Lambda): Lambda => {
   }
 
   try {
+    if (isSegmentFromAnotherCopy()) {
+      warnOnceAboutMismatch();
+      return lambda;
+    }
     if (!contextMissingConfigured && !process.env.AWS_XRAY_CONTEXT_MISSING) {
       setContextMissingStrategy('LOG_ERROR');
       contextMissingConfigured = true;
