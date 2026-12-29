@@ -16,6 +16,7 @@ import { captureAWSv3Client } from 'aws-xray-sdk-core';
 
 jest.mock('aws-xray-sdk-core', () => ({
   captureAWSv3Client: jest.fn((client) => client),
+  isAutomaticMode: () => false,
   setContextMissingStrategy: jest.fn(),
 }));
 
